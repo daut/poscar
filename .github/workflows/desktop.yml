@@ -1,0 +1,41 @@
+name: Desktop
+on:
+  push:
+    branches: [feat/linux-support]
+  pull_request:
+    branches: [blood-rewrite, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install desktop development libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-19 libsqlite3-dev libsecret-1-dev libwebkit2gtk-4.1-dev \
+            glib-networking libwayland-dev libxcb1-dev libxcb-randr0-dev libxkbcommon-dev \
+            libfreetype-dev libharfbuzz-dev libfontconfig-dev libvulkan1
+          echo /usr/lib/llvm-19/bin >> "$GITHUB_PATH"
+      - run: ./scripts/build-linux.sh --bootstrap --test
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blood
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/install-blood.sh" \
+            https://github.com/anomalyco/blood/raw/v0.0.22/tools/install/install.sh
+          sh "$RUNNER_TEMP/install-blood.sh" --version 0.0.22
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - working-directory: blood
+        run: |
+          blood pkg fetch
+          blood check
+          blood test
+          blood build poscar.main -o "$RUNNER_TEMP/poscar"

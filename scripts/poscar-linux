@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+base=$(dirname "$(readlink -f "$0")")
+umask 077
+exec "$base/poscar-bin" "$@"

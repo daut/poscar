@@ -224,9 +224,22 @@ priv fn draw_paragraph(key: str, text: str, p: Palette, mut v: ui.View<Msg>) {
 
 priv fn draw_general(s: State, settings: Settings, p: Palette, mut v: ui.View<Msg>) {
     draw_title("General", p, mut v)
-    draw_switch("dock", "Show in Dock", "", s.preferences.is_in_dock, .ToggleDock, p, mut v)
-    draw_switch("menu-bar", "Show in menu bar with unread count", "", s.preferences.is_in_menu_bar, .ToggleMenuBar, p, mut v)
+    if !on_linux() {
+        draw_switch("dock", "Show in Dock", "", s.preferences.is_in_dock, .ToggleDock, p, mut v)
+        draw_switch("menu-bar", "Show in menu bar with unread count", "", s.preferences.is_in_menu_bar, .ToggleMenuBar, p, mut v)
+    }
     draw_switch("mascot", "Show Žuća in background?", "", s.preferences.shows_mascot, .ToggleMascot, p, mut v)
+    if !on_linux() { draw_system_settings(s, settings, p, mut v) }
+    draw_switch("images", "Always load remote images", "", s.preferences.loads_images, .ToggleImages, p, mut v)
+    draw_paragraph("images-note", "Remote images can tell senders when you opened a message. When off, press ${s.keymap.hint(.LoadImages)} to load them for one conversation.", p, mut v)
+    v.row("cache", setting_row()) { mut v =>
+        one_line(mut v, "name", "Mail cache", .Fill, text_style(p.ink, 13.0, ui.FACE_REGULAR))
+        draw_button("files", if on_linux() { "Show in Files" } else { "Show in Finder" }, [], msg(.ShowFiles), p, mut v)
+    }
+    draw_paragraph("cache-note", "Headers of all mail and bodies of the last 90 days are kept locally for speed.", p, mut v)
+}
+
+priv fn draw_system_settings(s: State, settings: Settings, p: Palette, mut v: ui.View<Msg>) {
     v.row("hot-key", setting_row()) { mut v =>
         one_line(mut v, "name", "Show or hide Pošćar from anywhere", .Fill, text_style(p.ink, 13.0, ui.FACE_REGULAR))
         draw_recorder("keys", HOT_KEY, keys_hint(s.preferences.hot_key), settings, p, mut v)
@@ -238,17 +251,11 @@ priv fn draw_general(s: State, settings: Settings, p: Palette, mut v: ui.View<Ms
         draw_hint(if s.notifications == 1 { "Allowed" } else if s.notifications == 0 { "Not allowed" } else { "Checking…" }, p, mut v)
         draw_button("open", "Open System Settings", [], msg(.OpenNotifications), p, mut v)
     }
-    draw_switch("images", "Always load remote images", "", s.preferences.loads_images, .ToggleImages, p, mut v)
-    draw_paragraph("images-note", "Remote images can tell senders when you opened a message. When off, press ${s.keymap.hint(.LoadImages)} to load them for one conversation.", p, mut v)
-    v.row("cache", setting_row()) { mut v =>
-        one_line(mut v, "name", "Mail cache", .Fill, text_style(p.ink, 13.0, ui.FACE_REGULAR))
-        draw_button("files", "Show in Finder", [], msg(.ShowFiles), p, mut v)
-    }
-    draw_paragraph("cache-note", "Headers of all mail and bodies of the last 90 days are kept locally for speed.", p, mut v)
 }
 
 /// The keys of a command; a click records others.
 priv fn draw_recorder(key: str, id: str, hint: str, settings: Settings, p: Palette, mut v: ui.View<Msg>) {
+    if on_linux() { return draw_hint(hint, p, mut v) }
     let is_recording = settings.recording == id
     let style = v.style(ui.Style { radius: 6.0, border_w: 1.0, border: .Some(if is_recording { p.unread } else { p.line }), hover_bg: .Some(p.tint(0.05)) })
     let recorded = keys_hint(std.text.join(settings.recorded, " "))

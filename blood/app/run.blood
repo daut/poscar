@@ -24,7 +24,7 @@ priv fn run(directory: str, logs_timing: bool, is_offline: bool) needs { poscar.
     if logs_timing { std.sys.Stdio.eprintln("${state.index.entries.len()} messages in memory after ${elapsed(started)}") }
     tell_time(mut state)
     state.start_list()
-    if poscar.net.Queues.start() == 0 { fail poscar.store.StorageError { message: "macOS allows no more open files" } }
+    if poscar.net.Queues.start() == 0 { fail poscar.store.StorageError { message: "Too many open files" } }
     poscar.net.Queues.push(poscar.sync.LOADER_QUEUE, poscar.sync.LOAD)
 
     let events = std.sync.Channel.unbounded<poscar.sync.Event>()
@@ -444,7 +444,7 @@ priv fn undo(mut s: State, db: poscar.store.Database) needs { poscar.store.SQLit
 
 /// Upper case with dashes, as the Swift app writes them.
 priv fn new_action_id() -> str needs { std.sys.Random } fails { poscar.store.StorageError } {
-    let bytes = try { std.sys.Random.bytes(16)? } catch { std.os.Errno { .. } => fail poscar.store.StorageError { message: "macOS gave no random numbers" } }
+    let bytes = try { std.sys.Random.bytes(16)? } catch { std.os.Errno { .. } => fail poscar.store.StorageError { message: "Could not get random bytes" } }
     let hex = std.text.ascii_upper_str(std.text.to_hex(bytes))
     "${hex[0..8]}-${hex[8..12]}-${hex[12..16]}-${hex[16..20]}-${hex[20..32]}"
 }
@@ -554,6 +554,8 @@ priv fn open_events(mut s: State, db: poscar.store.Database) needs { poscar.net.
         } else if parts.len() >= 4 && parts[2] == "app" {
             let cmds = ui.Cmds.new<Msg>()
             match parts[3] {
+                "back" => s.close()
+                "key" => if Chord.parse(parts[parts.len() - 1]) is .Some(chord) { s.update(.Press { chord }, mut cmds) }
                 "show" => s.update(.ShowWindow, mut cmds)
                 "quit" => s.update(.Quit, mut cmds)
                 "check" => s.pending.check_mail = true

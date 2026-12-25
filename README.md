@@ -21,6 +21,37 @@ No calendar, no contacts app, no AI: mail only.
 
 ## Install
 
+### Linux preview (x86-64)
+
+Tested on Omarchy (Arch, Hyprland). Requires a Vulkan driver, Clang 19+,
+Python 3, curl, unzip, Git, pkg-config and an unlocked Secret Service keyring.
+On Arch the build dependencies include `clang`, `pkgconf`, `sqlite`, `libsecret`,
+`glib-networking`, `webkit2gtk-4.1`, `gtk3`, `wayland`, `libxcb`, `libxkbcommon`,
+`freetype2`, `harfbuzz` and `fontconfig`.
+
+```sh
+./scripts/build-linux.sh --bootstrap --test
+./build/poscar
+```
+
+`--bootstrap` downloads and checks Blood 0.0.22 and wgpu-native v29 under
+`build/tools`. Subsequent builds only need `./scripts/build-linux.sh`.
+`--test` runs Poscar's tests and a local mail server rehearsal. The Linux
+build stages the locked dependencies as workspace members under `build/linux`
+because Blood 0.0.22 rejects its UI library's inline assembly in fetched packages.
+
+Use an **app password** for Gmail. Linux does not yet have Google browser
+sign-in. Accounts and cached mail live in `$XDG_DATA_HOME/poscar` (default
+`~/.local/share/poscar`), passwords in Secret Service. Run one instance at a time.
+
+The reader and message body editor open in separate GTK windows. Use Ctrl
+for ⌘ shortcuts, Escape to leave the reader, and Ctrl+Enter to send from the
+body editor. Edit `~/.config/poscar/keybindings.json` for custom shortcuts.
+Global shortcuts, tray badges, inline quote/signature previews and PDF
+thumbnails are not available in this preview.
+
+### macOS
+
 Requires macOS 15+ on Apple silicon.
 
 ```sh

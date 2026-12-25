@@ -46,8 +46,12 @@ pub fn draw_draft(s: State, number: u32, mut v: ui.View<Msg>) {
             }
         }
         draw_rule(p, mut v)
-        if d.shows_later { draw_later(s, d, p, mut v) } else { v.surface("body", EDITOR_SLOT, .Fill, .Fill) }
-        if !d.shows_later && !d.shows_preview { draw_snippets(d, p, mut v) }
+        if d.shows_later { draw_later(s, d, p, mut v) } else if on_linux() {
+            v.row("body", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
+                draw_hint("Write in the Message body window. Press Ctrl+Enter there to send.", p, mut v)
+            }
+        } else { v.surface("body", EDITOR_SLOT, .Fill, .Fill) }
+        if !on_linux() && !d.shows_later && !d.shows_preview { draw_snippets(d, p, mut v) }
         draw_files_strip(d, p, mut v)
         draw_rule(p, mut v)
         draw_bar(s, d, p, mut v)

@@ -123,7 +123,7 @@ pub const PROVIDERS: [(str, str, str, u16, str, str); 4] = [
     ("Gmail", "imap.gmail.com", "smtp.gmail.com", 465, "tls", "Use an App Password: Google Account → Security → 2-Step Verification → App passwords.")
     ("iCloud", "imap.mail.me.com", "smtp.mail.me.com", 587, "startTLS", "Use an app-specific password from account.apple.com.")
     ("Fastmail", "imap.fastmail.com", "smtp.fastmail.com", 465, "tls", "Use an app password: Fastmail → Settings → Privacy & Security.")
-    ("Other", "", "", 465, "tls", "The password is kept in the macOS keychain.")
+    ("Other", "", "", 465, "tls", "The password is kept in the system keyring.")
 ]
 pub const OTHER_PROVIDER: u64 = 3
 

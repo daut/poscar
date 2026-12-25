@@ -57,7 +57,7 @@ pub fn declare_windows(s: State, mut shell: ui.app.Shell<Win, Msg>, web_events: 
         }
         theme: if s.is_dark { .Dark } else { .Light }
     })
-    shell.on_close(.Hide)
+    shell.on_close(if on_linux() { .Quit } else { .Hide })
     shell.on_change { info => Msg.Resized { width: info.w, height: info.h } }
     shell.fd(web_events, .WebEvent)
     shell.fd(sync_events, .SyncEvent)
@@ -99,7 +99,7 @@ priv fn draw_mail(s: State, mut v: ui.View<Msg>) {
                 draw_toolbar(s, p, mut v)
                 if s.is_open {
                     draw_header(s, p, mut v)
-                    v.surface("reader", READER_SLOT, .Fill, .Fill)
+                    if on_linux() { draw_list(s, p, mut v) } else { v.surface("reader", READER_SLOT, .Fill, .Fill) }
                 } else if s.files is .Some(_) { draw_files(s, p, mut v) } else {
                     draw_search(s, p, mut v)
                     if s.shows_queue { draw_queue(s, p, mut v) } else { draw_list(s, p, mut v) }

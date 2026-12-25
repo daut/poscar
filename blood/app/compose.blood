@@ -104,6 +104,12 @@ priv fn place_editors(mut s: State, mut runner: ui.app.Runner<Win, Msg>) -> Vec<
             s.drafts[i].is_attached = true
             started.push(number)
         }
+        if on_linux() {
+            if s.drafts[i].shows_later { Editors.hide(number) } else {
+                Editors.place(number, 0.0, 0.0, 0.0, 0.0, if s.drafts[i].shows_preview { 1 } else { 0 })
+            }
+            continue
+        }
         load_snippets(mut s.drafts[i])
         place_editor(mut runner, .Draft(number), number, s.drafts[i].shows_preview)
     }
